@@ -24,7 +24,6 @@ function pageItems(page: number, totalPages: number): PageItem[] {
 }
 
 export function Pagination({ page, totalPages, onChange }: PaginationProps) {
-  if (totalPages <= 1) return null
 
   return (
     <nav aria-label="Pagination" className="flex flex-wrap justify-center gap-2">

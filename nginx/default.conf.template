@@ -1,0 +1,43 @@
+# ${PORT}, ${API_URL} and ${NGINX_LOCAL_RESOLVERS} are filled in when the container starts.
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Resolve the API host per request: its private IP changes when it is redeployed.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+    location /api/ {
+        # The app never uses DELETE, which removes an article permanently.
+        limit_except GET POST PUT {
+            deny all;
+        }
+
+        set $api_url ${API_URL};
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $api_url;
+
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_server_name on;
+    }
+
+    # File names carry a content hash, so they can be cached for good.
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Every other path is a React route. index.html must be revalidated after a deploy.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
