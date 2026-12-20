@@ -18,9 +18,9 @@ server {
             deny all;
         }
 
-        set $api_url ${API_URL};
+        set $backend ${API_URL};
         rewrite ^/api/(.*)$ /$1 break;
-        proxy_pass $api_url;
+        proxy_pass $backend;
 
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
