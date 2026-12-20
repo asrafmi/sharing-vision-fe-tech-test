@@ -1,0 +1,1 @@
+# Sharing Vision Frontend Technical Test
